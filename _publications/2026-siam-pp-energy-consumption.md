@@ -3,7 +3,7 @@ title: "Energy Consumption in Parallel Neural Network Training"
 collection: publications
 category: manuscripts
 permalink: /publication/2026-siam-pp-energy-consumption
-excerpt: 'A study of energy consumption in parallel neural network training.'
+excerpt: 'As training scales to more GPUs, it is important to measure the energy cost of data-parallel training. We trained ResNet50 and FourCastNet on up to 256 NVIDIA GPUs and found that energy scales linearly with GPU hours, at a rate set by the model, the hardware and per-GPU throughput, so parallel inefficiency turns directly into wasted energy.'
 date: 2026-02-13
 venue: 'Proceedings of the 2026 SIAM Conference on Parallel Processing for Scientific Computing (PP)'
 paperurl: 'https://doi.org/10.1137/1.9781611979022.4'
