@@ -1,7 +1,7 @@
 ---
-title: "Jigsaw: splitting the data, not just the model, to train AI weather models"
+title: "Combining Domain and Tensor Parallelism to Train Multi-billion-parameter AI Weather Models"
 date: 2026-06-30
-excerpt: "An overview of Jigsaw, our PASC26 Best Paper: a parallelization scheme that splits each weather sample, the model weights and the optimizer state across GPUs, so that no two GPUs ever hold the same data."
+excerpt: "An overview of our PASC26 Best Paper: Jigsaw, a parallelization scheme for MLP-Mixer weather models that splits each weather sample, the model weights and the optimizer state across GPUs, so that no two GPUs ever hold the same data."
 tags:
   - weather
   - parallelism
@@ -12,12 +12,13 @@ tags:
 
 **TL;DR:** A single sample of global weather data can be larger than a gigabyte. Model-parallel methods built for language models split the model across GPUs, but every GPU still loads and stores the full sample. **Jigsaw** also splits the sample. Each GPU holds a different piece of the input, the weights and the optimizer state, and nothing is ever gathered onto one GPU. Splitting the input reduces both memory and the data each GPU has to read. When reading data is the bottleneck, adding GPUs raises the throughput of *each* GPU. The paper received the Best Paper award at PASC26.
 
+**Scope:** in this paper, Jigsaw is built for and tested on **MLP-Mixer** models, which consist almost entirely of matrix multiplications. The method as published does not cover Transformers or other architectures: attention and other layer types need their own parallel implementations, which we added in later work (see the end of this post).
+
 [Paper (ACM)](https://doi.org/10.1145/3815572.3815765) · [Code](https://github.com/RAI-SCC/jigsaw) · [Publication page]({{ base_path }}/publication/2026-pasc-domain-tensor-parallelism)
 
 <div class="result-cards">
   <div class="result-card"><span class="result-card__number">6.4×</span><span class="result-card__label">speedup on 8 GPUs for a 1.1-billion-parameter model</span></div>
   <div class="result-card"><span class="result-card__number">2.0×</span><span class="result-card__label">throughput per GPU when data loading is the bottleneck</span></div>
-  <div class="result-card"><span class="result-card__number">1.1 GB</span><span class="result-card__label">per sample at 0.125°, trained for the first time</span></div>
   <div class="result-card"><span class="result-card__number">72%</span><span class="result-card__label">scaling efficiency on 256 GPUs, against 51% without Jigsaw</span></div>
 </div>
 
@@ -70,7 +71,7 @@ Four-way and eight-way splits follow the same pattern. Four GPUs split the map i
 
 ### A model that is all matrix multiplications
 
-To make the most of this, we used **WeatherMixer**, a weather model based on the MLP-Mixer architecture. Each mixing block has two small networks:
+The distributed linear layer is the core of Jigsaw, so it works best on a model built almost entirely from linear layers. That is why this paper uses **WeatherMixer**, a weather model based on the MLP-Mixer architecture, and why all results below are for MLP-Mixers. Each mixing block has two small networks:
 
 * **Token mixing** mixes information across all locations on the globe, separately for each channel. Every location can influence every other, so the model sees the whole planet at once.
 * **Channel mixing** mixes information across variables, separately for each location. This captures, for example, how local temperature relates to local wind.
@@ -154,6 +155,7 @@ The 3.2-billion-parameter WeatherMixer was trained with 4-way Jigsaw on 32 H100 
 
 ## Limitations
 
+* **MLP-Mixers only, for now.** The paper implements and evaluates Jigsaw only for WeatherMixer. Transformers need a distributed attention layer, which the paper leaves to future work.
 * **Domain and tensor parallelism stay within one node.** The scheme communicates a lot, so it uses only the fast links between GPUs in a node (up to 8). Across nodes, only data parallelism is used.
 * **Mixed precision reaches 45–54% of peak** for the largest models that fit, against 83–99% in single precision. On 256 GPUs, the 2- and 4-way runs reached 28% and 23% of peak.
 * **The Megatron-LM numbers come from its published results** on a 1.2-billion-parameter language model, not from running it on our weather model, which Megatron-LM does not support.
