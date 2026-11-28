@@ -3,7 +3,7 @@ title: "Architectural insights into and training methodology optimization of Pan
 collection: publications
 category: manuscripts
 permalink: /publication/pangu-ablation
-excerpt: 'Architectural insights from an ablation study of Pangu-Weather.'
+excerpt: 'To understand which parts of Pangu-Weather matter, we ablated its architecture and found that its 3D attention and Earth-specific bias can be replaced by cheaper 2D attention and a relative bias, which train faster and more reliably.'
 date: 2024-12-13
 venue: 'Geoscientific Model Development'
 paperurl: 'https://gmd.copernicus.org/articles/17/8873/2024/'
