@@ -3,7 +3,7 @@ title: "4D Parallelism Unlocks Exascale Bayesian Neural Networks for High-Fideli
 collection: publications
 category: preprints
 permalink: /publication/2026-09-11-BEAST
-excerpt: 'BEAST, a Bayesian Swin Transformer for global 0.25° atmospheric forecasting that quantifies both aleatoric and epistemic uncertainty, trained at exascale with 4D parallelism.'
+excerpt: 'Gordon Bell Prize finalist. AI weather models account for the chaos of the atmosphere but not for their own uncertainty. BEAST is a Bayesian model that captures both for better-calibrated forecasts, made trainable by 4D parallelism at 3.96 EFLOP/s on 20,480 NVIDIA GH200 GPUs.'
 date: 2026-09-11
 venue: 'ArXiv'
 paperurl: 'https://arxiv.org/abs/2609.12815'
